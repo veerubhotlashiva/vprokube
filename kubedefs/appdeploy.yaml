@@ -1,0 +1,34 @@
+apiVersion: apps/v1          # API version for Deployment
+kind: Deployment             # Resource type
+metadata:
+  name: vproapp    # Name of the Deployment
+  labels:
+    app: vproapp        # Labels to identify the app
+spec:
+  replicas: 1 # Desired number of Pod replicas
+  selector:
+    matchLabels:
+      app: vproapp     # Must match the labels in the template
+  template:                  # Pod template
+    metadata:
+      labels:
+        app: vproapp    # Labels for Pods
+    spec:
+      containers:
+      - name: vproapp    # Container name
+        image: shivaveeru/vprofileapp  # Container image
+        imagePullPolicy: Always # Always pull the image
+        ports:
+          - name: vproapp-port
+            containerPort: 8080 # Port exposed by the container
+      initContainers:
+      - name: init-mydb
+        image: busybox
+        command: ['sh', '-c', "until nslookup vprodb.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace).svc.cluster.local; do echo waiting for myservice; sleep 2; done"]
+      - name: init-memcache
+        image: busybox
+        command: ['sh', '-c', "until nslookup vprocache01.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace).svc.cluster.local; do echo waiting for mydb; sleep 2; done"]
+      - name: init-rabbitmq
+        image: busybox
+        command: ['sh', '-c', "until nslookup vpromq01.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace).svc.cluster.local; do echo waiting for mydb; sleep 2; done"]
+          

@@ -1,0 +1,22 @@
+apiVersion: apps/v1          # API version for Deployment
+kind: Deployment             # Resource type
+metadata:
+  name: vpromc    # Name of the Deployment
+  labels:
+    app: vpromc         # Labels to identify the app
+spec:
+  replicas: 1 # Desired number of Pod replicas
+  selector:
+    matchLabels:
+      app: vpromc      # Must match the labels in the template
+  template:                  # Pod template
+    metadata:
+      labels:
+        app: vpromc    # Labels for Pods
+    spec:
+      containers:
+        - name: vpromc    # Container name
+          image: memcached  # Container image
+          ports:
+            - name: vpromc-port
+              containerPort: 11211 # Port exposed by the container
